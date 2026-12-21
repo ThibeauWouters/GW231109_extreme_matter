@@ -176,7 +176,8 @@ def create_comparison_cornerplot(
     show_credible_intervals: bool = True,
     credible_interval_formats: dict = None,
     recompute_lambda_tilde: bool = False,
-    recompute_chi_eff: bool = False
+    recompute_chi_eff: bool = False,
+    draw_background=None
 ) -> bool:
     """
     Create a comparison corner plot with multiple datasets overlaid.
@@ -201,6 +202,8 @@ def create_comparison_cornerplot(
             using bilby.gw.conversion.lambda_1_lambda_2_to_lambda_tilde (default False)
         recompute_chi_eff (bool): Whether to recompute chi_eff from a_1, a_2, tilt_1, tilt_2, mass_ratio
             (useful for aligned-spin bilby runs that don't store chi_eff directly, default False)
+        draw_background (callable): Called as draw_background(fig, parameters) after all posteriors are drawn, e.g. to
+            add a prior behind them. Must return a list of legend handles, appended to the legend (optional)
 
     Returns:
         bool: True if successful, False otherwise
@@ -472,6 +475,9 @@ def create_comparison_cornerplot(
         # Reverse to show highest z-order (on top) at top of legend if requested
         if reverse_legend:
             legend_elements = legend_elements[::-1]
+
+        if draw_background is not None:
+            legend_elements += draw_background(fig, parameters)
 
         fig.legend(handles=legend_elements, loc='upper right',
                   bbox_to_anchor=(0.98, 0.98), frameon=True)
