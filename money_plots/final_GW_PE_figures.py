@@ -907,22 +907,29 @@ def main():
         "lambda_tilde": (250, 450)
     }
     def make_et_comparison(et_npz: str, et_label: str, et_ce_npz: str, et_ce_label: str,
-                           save_name: str, dummy_normalization_indices: list):
+                           save_name: str, dummy_normalization_indices: list,
+                           parameters=None, truths=None, ranges=None):
         """Run the ET vs ET+CE comparison corner plot for a given ET/ET+CE pair."""
+        if parameters is None:
+            parameters = parameters_3
+        if truths is None:
+            truths = truths_3
+        if ranges is None:
+            ranges = ranges_3
         print("\n" + "=" * 60)
         print(f"COMPARISON: {et_label} vs {et_ce_label}")
         print("=" * 60)
         success = create_comparison_cornerplot(
             filepaths=[et_npz, et_ce_npz],
-            parameters=parameters_3,
+            parameters=parameters,
             labels=[et_label, et_ce_label],
             colors=[ET_COLOR, ET_CE_COLOR],
-            ranges=ranges_3,
+            ranges=ranges,
             zorders=[0, 1],
             save_name=save_name,
             overwrite=True,
             dummy_normalization_indices=dummy_normalization_indices,
-            truths=truths_3,
+            truths=truths,
             reverse_legend=False,
             show_credible_intervals=True,
             credible_interval_formats={"chirp_mass": ".6f"},
@@ -956,6 +963,41 @@ def main():
         et_ce_label="ET-2L+CE",
         save_name="./figures/GW_PE/comparison_new_ET2L_vs_ET2L_CE.pdf",
         dummy_normalization_indices=[0, 1, 0, 1],
+    )
+
+    # Source-frame mass + component Lambda parameters (shared for src comparisons)
+    parameters_src = ["mass_1_source", "mass_2_source", "lambda_1", "lambda_2"]
+    truths_src = [injection_parameters[p] for p in parameters_src]
+    ranges_src = {
+        "mass_1_source": (1.4, 1.7),
+        "mass_2_source": (1.2, 1.55),
+        "lambda_1": (0, 700),
+        "lambda_2": (0, 1500),
+    }
+
+    # ET-Triangle vs ET-Triangle+CE (source-frame masses + component Lambdas):
+    make_et_comparison(
+        et_npz="../referee/3G_reruns/et/outdir/ET_gw231109_injection_alignedspin_result_posterior.npz",
+        et_label=r"ET-$\Delta$",
+        et_ce_npz="../referee/3G_reruns/et_ce/outdir/ETCE_gw231109_injection_alignedspin_result_posterior.npz",
+        et_ce_label=r"ET-$\Delta$+CE",
+        save_name="./figures/GW_PE/comparison_new_ET_vs_ET_CE_src.pdf",
+        dummy_normalization_indices=[1, 1, 1, 1],
+        parameters=parameters_src,
+        truths=truths_src,
+        ranges=ranges_src,
+    )
+    # ET-2L vs ET-2L+CE (source-frame masses + component Lambdas):
+    make_et_comparison(
+        et_npz="../referee/3G_reruns/et_2l/outdir/ET2L_gw231109_injection_alignedspin_result_posterior.npz",
+        et_label="ET-2L",
+        et_ce_npz="../referee/3G_reruns/et_2l_ce/outdir/ET2LCE_gw231109_injection_alignedspin_result_posterior.npz",
+        et_ce_label="ET-2L+CE",
+        save_name="./figures/GW_PE/comparison_new_ET2L_vs_ET2L_CE_src.pdf",
+        dummy_normalization_indices=[1, 1, 1, 1],
+        parameters=parameters_src,
+        truths=truths_src,
+        ranges=ranges_src,
     )
 
     # ====== COMPARISON 5: Low spin prior with default vs Gaussian chirp mass prior ======
